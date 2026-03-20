@@ -1,3 +1,4 @@
+//components/ui/sparkles.tsx
 "use client";
 import React, { useId } from "react";
 import { useEffect, useState } from "react";

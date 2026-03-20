@@ -1,3 +1,4 @@
+//components/ui/text-hover-effect.tsx
 "use client";
 import React, { useRef, useEffect, useState } from "react";
 import { motion } from "motion/react";

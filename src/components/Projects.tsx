@@ -1,424 +1,514 @@
 "use client";
-import React, { useState } from "react";
-import { Carousel, Card } from "@/components/ui/apple-cards-carousel";
+import React, { useState, useRef } from "react";
+import { motion, useInView } from "motion/react";
 import { Cover } from "./ui/cover";
+import Image from "next/image";
 
-export function Projects() {
-  const cards = data.map((card, index) => (
-    <Card key={card.src} card={card} index={index} />
-  ));
-
-  return (
-    <div className="w-full h-full py-20">
-      <h2 className="flex items-center justify-center max-w-7xl pl-4 mx-auto text-xl md:text-5xl font-bold text-neutral-800 dark:text-neutral-200 font-sans">
-        <Cover>Projects</Cover>
-      </h2>
-      <Carousel items={cards} />
-    </div>
-  );
-}
-
-/* ─── Reusable detail card ─── */
-function ProjectDetail({
-  title,
-  category,
-  duration,
-  description,
-  techStack,
-  highlights,
-  screenshots,
-  liveUrl,
-  githubUrl,
-}: {
-  title: string;
-  category: string;
-  duration: string;
-  description: string;
-  techStack: string[];
-  highlights: string[];
-  screenshots: { src: string; caption: string }[];
-  liveUrl?: string;
-  githubUrl?: string;
-}) {
-  const [activeScreenshot, setActiveScreenshot] = useState(0);
-
-  return (
-    <div className="bg-[#F5F5F7] dark:bg-neutral-800 p-6 md:p-10 rounded-3xl mb-4 font-sans">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
-        <div>
-          <span className="inline-block bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
-            {category}
-          </span>
-          <h3 className="text-2xl md:text-3xl font-bold text-neutral-800 dark:text-neutral-100">
-            {title}
-          </h3>
-        </div>
-
-        {/* Duration badge */}
-        <div className="flex items-center gap-2 bg-white dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 rounded-2xl px-4 py-2 w-fit">
-          <span className="text-lg">📅</span>
-          <div>
-            <p className="text-[10px] text-neutral-400 dark:text-neutral-500 uppercase tracking-wide font-semibold">
-              Duration
-            </p>
-            <p className="text-sm font-bold text-neutral-700 dark:text-neutral-200">
-              {duration}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Description */}
-      <p className="text-neutral-600 dark:text-neutral-300 text-base md:text-lg leading-relaxed mb-8">
-        {description}
-      </p>
-
-      {/* Screenshots */}
-      {screenshots.length > 0 && (
-        <div className="mb-8">
-          <h4 className="text-sm font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-widest mb-3">
-            Screenshots
-          </h4>
-          {/* Main screenshot */}
-          <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-600 shadow-lg mb-3 bg-neutral-100 dark:bg-neutral-700">
-            <img
-              src={screenshots[activeScreenshot].src}
-              alt={screenshots[activeScreenshot].caption}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent px-4 py-3">
-              <p className="text-white text-sm font-medium">
-                {screenshots[activeScreenshot].caption}
-              </p>
-            </div>
-          </div>
-          {/* Thumbnail strip */}
-          {screenshots.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {screenshots.map((ss, i) => (
-                <button
-                  key={i}
-                  onClick={() => setActiveScreenshot(i)}
-                  className={`flex-shrink-0 w-20 h-14 rounded-xl overflow-hidden border-2 transition-all duration-200 ${
-                    i === activeScreenshot
-                      ? "border-blue-500 scale-105 shadow-md"
-                      : "border-transparent opacity-60 hover:opacity-90"
-                  }`}
-                >
-                  <img
-                    src={ss.src}
-                    alt={ss.caption}
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Tech Stack */}
-      <div className="mb-6">
-        <h4 className="text-sm font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-widest mb-3">
-          Tech Stack
-        </h4>
-        <div className="flex flex-wrap gap-2">
-          {techStack.map((tech) => (
-            <span
-              key={tech}
-              className="bg-white dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 text-xs font-semibold px-3 py-1.5 rounded-xl shadow-sm"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Key Highlights */}
-      <div className="mb-6">
-        <h4 className="text-sm font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-widest mb-3">
-          Key Highlights
-        </h4>
-        <ul className="space-y-2">
-          {highlights.map((item, i) => (
-            <li
-              key={i}
-              className="flex items-start gap-2 text-neutral-600 dark:text-neutral-300 text-sm md:text-base"
-            >
-              <span className="mt-1 text-green-500 font-bold">✓</span>
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* CTA buttons */}
-      {(liveUrl || githubUrl) && (
-        <div className="flex gap-3 flex-wrap mt-6">
-          {liveUrl && (
-            <a
-              href={liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
-            >
-              🌐 Live Demo
-            </a>
-          )}
-          {githubUrl && (
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-neutral-800 hover:bg-neutral-900 dark:bg-neutral-600 dark:hover:bg-neutral-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
-            >
-              🐙 GitHub
-            </a>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ─── Project Data ─── */
-const data = [
+const projects = [
   {
-    category: "Research Project",
-    title: "HyPerRouteNet-MoST(Urban Mobility Prediction System)",
-    src: "/projects/hyperroutenet/HyperRouteNet-MOST.jpg",
-    content: (
-      <ProjectDetail
-        title="HyPerRouteNet–MoST(Urban Mobility Prediction System)"
-        category="Research Project"
-        duration="Nov 2025– Current (In Progress)"
-        description="Developed an advanced spatio-temporal urban mobility prediction and optimization system using a hypergraph-based modeling approach to forecast origin-destination travel demand with 95% accuracy.
-Designed MoST-ROUTE, a multi-objective route optimization framework leveraging Hierarchical Reinforcement Learning and Evolutionary Algorithms to dynamically optimize city traffic flow.
-Built a scalable smart-city mobility architecture integrating heterogeneous urban datasets (traffic sensors, public transport feeds, ride-hailing data, pedestrian flow, and synthetic disruption simulations) to enable real-time decision-making and congestion reduction."
-        techStack={[
-          "Python",
-          "MatLab",
-          "Hypergraph Neural Network",
-          "Hierarchical Reinforcement Learning (HRL)",
-        ]}
-        highlights={[
-          "Achieved 95% prediction accuracy in origin-destination urban travel demand modeling.",
-          "Outperformed traditional statistical models and standard GNN architectures.",
-          "Designed a Hierarchical Reinforcement Learning framework for scalable city-wide traffic optimization.",
-          "Integrated multi-modal urban datasets to build a unified smart mobility platform.",
-          "Designed the architecture to scale across large metropolitan transportation networks.",
-        ]}
-        screenshots={[
-          {
-            src: "/projects/hyperroutenet/map.png",
-            caption: "Initial Network Topology – Graph Representation",
-          },
-          {
-            src: "/projects/hyperroutenet/analyze.png",
-            caption: "Route Propagation and Multi-Path Visualization",
-          },
-          {
-            src: "/projects/hyperroutenet/bestroute.png",
-            caption: "Computed Shortest Path from Source to Destination",
-          },
-          {
-            src: "/projects/hyperroutenet/report.png",
-            caption: "Routing Table Simulation – Distributed Node State View",
-          },
-        ]}
-        // githubUrl="https://github.com/yourusername/todo-app"
-      />
-    ),
+    id: 6,
+    category: "E-commerce",
+    title: "KayCandles Website",
+    subtitle: "Online Store with Payments",
+    duration: "2025",
+    badge: "Live",
+    badgeColor: "bg-green-500/20 text-green-400 border-green-500/30",
+    accent: "from-pink-500 to-rose-500",
+    description:
+      "Built a complete e-commerce platform for KayCandles with secure payment integration, product management, and order tracking for a seamless shopping experience.",
+    techStack: [
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Supabase",
+      "Razorpay",
+      "Vercel",
+    ],
+    highlights: [
+      "Integrated secure online payments using Razorpay",
+      "Dynamic product listing with categories and pricing",
+      "Order management system with real-time tracking",
+      "Responsive UI optimized for mobile and desktop",
+      "Admin-friendly product and order handling",
+    ],
+    screenshots: [
+      { src: "/projects/kaycandles/landingpage.png", caption: "Landing Page" },
+    ],
+    coverSrc: "/projects/kaycandles/landingpage.png",
+    liveUrl: "https://kay-candles.vercel.app",
+    githubUrl: "https://github.com/naveen2624/kay-candles",
   },
   {
-    category: "Industrial Project - Apollo Tyres",
-    title: "Rubber Compound Test Result Prediction using Machine Learning",
-    src: "/projects/rubbercompound/apollo.png",
-    content: (
-      <ProjectDetail
-        title="Rubber Compound Test Result Prediction using Machine Learning"
-        category="Industrial Project - Apollo Tyres"
-        duration="Feb 2025 – Jul 2025 (5 months)"
-        description="Developed a web-based machine learning system to predict rubber compound test results based on raw material compositions with an accuracy of 88%.
-The system enables R&D teams to make data-driven decisions by forecasting mechanical and physical test properties before physical lab testing. It automates model selection, retraining, and evaluation using performance metrics such as R², MAE, and MSE, significantly reducing manual data processing and formulation development time.
-Implemented a self-learning pipeline that retrains models with newly uploaded data to continuously improve prediction reliability and optimize compound development cycles."
-        techStack={[
-          "Python",
-          "FastAPI / Flask",
-          "Next.js",
-          "Random Forest Regressor",
-          "Gradient Boosting",
-          "Linear Regression",
-          "Numpy / Pandas",
-        ]}
-        highlights={[
-          "Real-time stock updates with WebSocket integration",
-          "Role-based access: Admin, Manager, and Staff roles",
-          "Low-stock alerts via email notification system",
-          "Interactive dashboard with charts for stock trends",
-          "Barcode scanner integration for quick item lookup",
-          "Export reports to PDF and CSV",
-        ]}
-        screenshots={[
-          {
-            src: "/projects/rubbercompound/selection.png",
-            caption:
-              "AI-Based Compound Prediction – Workflow Selection Interface",
-          },
-          {
-            src: "/projects/rubbercompound/compoundselection.png",
-            caption: "New Compound Formulation Input Module",
-          },
-          {
-            src: "/projects/rubbercompound/recipemodification.png",
-            caption: "Existing Recipe Modification & Optimization Interface",
-          },
-          {
-            src: "/projects/rubbercompound/result.png",
-            caption: "AI-Powered Material Property Prediction Results",
-          },
-        ]}
-        // liveUrl="https://inventory-demo.vercel.app"
-        // githubUrl="https://github.com/yourusername/inventory-management"
-      />
-    ),
+    id: 1,
+    category: "Research · IEEE Publication",
+    title: "HyPerRouteNet–MoST",
+    subtitle: "Urban Mobility Prediction System",
+    duration: "Nov 2025 – Present",
+    badge: "In Progress",
+    badgeColor: "bg-green-500/20 text-green-400 border-green-500/30",
+    accent: "from-blue-500 to-cyan-500",
+    description:
+      "Hypergraph-based spatio-temporal model predicting urban travel demand with 95% accuracy. Published at IEEE ICISS 2026.",
+    techStack: [
+      "Python",
+      "MATLAB",
+      "Hypergraph NN",
+      "HRL",
+      "Evolutionary Algorithms",
+    ],
+    highlights: [
+      "95% OD travel demand prediction accuracy",
+      "23% reduction in average travel time",
+      "43% congestion reduction via MoST-ROUTE",
+      "Accepted at IEEE ICISS 2026",
+    ],
+    screenshots: [
+      { src: "/projects/hyperroutenet/map.png", caption: "Network Topology" },
+      {
+        src: "/projects/hyperroutenet/analyze.png",
+        caption: "Route Visualization",
+      },
+      { src: "/projects/hyperroutenet/bestroute.png", caption: "Optimal Path" },
+      { src: "/projects/hyperroutenet/report.png", caption: "Routing Table" },
+    ],
+    coverSrc: "/projects/hyperroutenet/HyperRouteNet-MOST.jpg",
   },
   {
+    id: 2,
+    category: "Industrial · Apollo Tyres",
+    title: "Rubber Compound Predictor",
+    subtitle: "ML-Powered R&D Tool",
+    duration: "Feb 2025 – Jul 2025",
+    badge: "Completed",
+    badgeColor: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+    accent: "from-orange-500 to-red-500",
+    description:
+      "Web-based ML system achieving 88% accuracy for rubber compound test prediction. Reduced manual data processing time by 50%.",
+    techStack: [
+      "Python",
+      "FastAPI",
+      "Next.js",
+      "Random Forest",
+      "Gradient Boosting",
+      "Scikit-learn",
+    ],
+    highlights: [
+      "88% ML prediction accuracy",
+      "50% reduction in manual data processing",
+      "30% faster material formulation cycles",
+      "Self-learning pipeline with auto-retraining",
+    ],
+    screenshots: [
+      {
+        src: "/projects/rubbercompound/selection.png",
+        caption: "Workflow Selection",
+      },
+      {
+        src: "/projects/rubbercompound/compoundselection.png",
+        caption: "Input Module",
+      },
+      {
+        src: "/projects/rubbercompound/recipemodification.png",
+        caption: "Recipe Optimization",
+      },
+      {
+        src: "/projects/rubbercompound/result.png",
+        caption: "Prediction Results",
+      },
+    ],
+    coverSrc: "/projects/rubbercompound/apollo.png",
+  },
+  {
+    id: 3,
     category: "Community Platform",
     title: "Campus Connect",
-    src: "https://images.unsplash.com/photo-1531324370597-8596c1f458d4?q=80&w=3000&auto=format&fit=crop",
-    content: (
-      <ProjectDetail
-        title="Campus Connect"
-        category="Community Platform"
-        duration="Jul 2024 – Oct 2024 (4 months)"
-        description="A student community platform built with Next.js that bridges the gap between students looking to collaborate. Whether it's finding teammates for a hackathon, sharing campus events, or posting project ideas — Campus Connect is the one-stop hub for student networking and collaboration."
-        techStack={[
-          "Next.js 14",
-          "TypeScript",
-          "Prisma",
-          "PostgreSQL",
-          "NextAuth.js",
-          "Tailwind CSS",
-          "Cloudinary",
-        ]}
-        highlights={[
-          "Post and discover hackathon teams, projects, and campus events",
-          "Real-time messaging between students using WebSockets",
-          "Skill-based matching to find the right project partner",
-          "OAuth login via Google and GitHub",
-          "Event RSVP system with calendar integration",
-          "Responsive PWA — works offline on mobile",
-        ]}
-        screenshots={[
-          {
-            src: "https://images.unsplash.com/photo-1531324370597-8596c1f458d4?q=80&w=1200&auto=format&fit=crop",
-            caption: "Home feed – events and project listings",
-          },
-          {
-            src: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1200&auto=format&fit=crop",
-            caption: "Team finder – hackathon collaboration",
-          },
-          {
-            src: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop",
-            caption: "Messaging & profiles",
-          },
-        ]}
-        liveUrl="https://campus-connect.vercel.app"
-        githubUrl="https://github.com/yourusername/campus-connect"
-      />
-    ),
+    subtitle: "Student Collaboration Hub",
+    duration: "Jul 2024 – Oct 2024",
+    badge: "Live",
+    badgeColor: "bg-purple-500/20 text-purple-400 border-purple-500/30",
+    accent: "from-purple-500 to-pink-500",
+    description:
+      "A student community platform bridging collaboration gaps — find hackathon teammates, share events, and connect with peers.",
+    techStack: [
+      "Next.js 14",
+      "TypeScript",
+      "Prisma",
+      "PostgreSQL",
+      "NextAuth.js",
+      "Tailwind CSS",
+    ],
+    highlights: [
+      "Real-time messaging via WebSockets",
+      "Skill-based partner matching",
+      "OAuth via Google & GitHub",
+      "Responsive PWA — works offline",
+    ],
+    screenshots: [],
+    coverSrc: "",
+    liveUrl: "https://campus-connect.vercel.app",
+    githubUrl: "https://github.com/yourusername/campus-connect",
   },
   {
+    id: 4,
     category: "EdTech",
-    title: "Edu Track",
-    src: "https://images.unsplash.com/photo-1603570417488-380c7d6d8268?q=80&w=3000&auto=format&fit=crop",
-    content: (
-      <ProjectDetail
-        title="Edu Track"
-        category="EdTech"
-        duration="Nov 2024 – Feb 2025 (4 months)"
-        description="A smart student progress monitoring and personalized learning platform that uses machine learning to analyze student performance. Edu Track identifies weak areas, suggests curated resources, and gives teachers a bird's-eye view of classroom progress — making adaptive learning accessible to everyone."
-        techStack={[
-          "React",
-          "Python",
-          "FastAPI",
-          "scikit-learn",
-          "MongoDB",
-          "D3.js",
-          "Docker",
-        ]}
-        highlights={[
-          "ML model that identifies weak topics based on quiz performance",
-          "Personalized resource recommendations for each student",
-          "Teacher dashboard with class-wide performance heatmaps",
-          "Progress streaks and gamification to boost engagement",
-          "Parent portal for tracking child's learning journey",
-          "Automated weekly performance reports via email",
-        ]}
-        screenshots={[
-          {
-            src: "https://images.unsplash.com/photo-1603570417488-380c7d6d8268?q=80&w=1200&auto=format&fit=crop",
-            caption: "Student dashboard – performance overview",
-          },
-          {
-            src: "https://images.unsplash.com/photo-1501504905252-473c47e087f8?q=80&w=1200&auto=format&fit=crop",
-            caption: "Weak area analysis & suggestions",
-          },
-          {
-            src: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=1200&auto=format&fit=crop",
-            caption: "Teacher view – class progress heatmap",
-          },
-        ]}
-        liveUrl="https://edu-track-demo.vercel.app"
-        githubUrl="https://github.com/yourusername/edu-track"
-      />
-    ),
+    title: "IELTS Student Progress Tracker",
+    subtitle: "Smart Learning Platform",
+    duration: "Nov 2024 – Feb 2025",
+    badge: "Completed",
+    badgeColor: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+    accent: "from-teal-500 to-green-500",
+    description:
+      "ML-powered student progress monitoring platform. Identifies weak areas, suggests curated resources, and enables adaptive learning.",
+    techStack: [
+      "React",
+      "Python",
+      "FastAPI",
+      "scikit-learn",
+      "MongoDB",
+      "D3.js",
+      "Docker",
+    ],
+    highlights: [
+      "ML-based weak topic identification",
+      "Personalized resource recommendations",
+      "Teacher dashboard with heatmaps",
+      "Gamification for engagement",
+    ],
+    screenshots: [
+      { src: "/projects/ielts/landingpage.png", caption: "Landing Page" },
+    ],
+    coverSrc: "/projects/ielts/landingpage.png",
+    liveUrl: "https://www.getfirstknowledgehub-ielts.com",
+    githubUrl: "https://github.com/yourusername/edu-track",
   },
   {
-    category: "Freelance",
-    title: "Client Projects",
-    src: "https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=3000&auto=format&fit=crop",
-    content: (
-      <ProjectDetail
-        title="Freelance Client Projects"
-        category="Freelance"
-        duration="Jun 2023 – Present (Ongoing)"
-        description="A collection of real-world freelance engagements for small businesses and startups. Delivered automation tools, custom dashboards, and fully responsive marketing websites. Each project was handled end-to-end — from requirement gathering and design to deployment and client handoff."
-        techStack={[
-          "Next.js",
-          "React",
-          "WordPress",
-          "Python",
-          "Automation Scripts",
-          "Figma",
-          "Vercel",
-        ]}
-        highlights={[
-          "Built 5+ responsive landing pages and business websites",
-          "Developed automation scripts saving clients 10+ hrs/week",
-          "Delivered custom admin dashboards for business analytics",
-          "End-to-end ownership: design → develop → deploy",
-          "Maintained 100% client satisfaction with on-time delivery",
-          "Worked with clients across India",
-        ]}
-        screenshots={[
-          {
-            src: "https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=1200&auto=format&fit=crop",
-            caption: "Business landing page – client A",
-          },
-          {
-            src: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1200&auto=format&fit=crop",
-            caption: "Custom analytics dashboard – client B",
-          },
-          {
-            src: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?q=80&w=1200&auto=format&fit=crop",
-            caption: "Automation workflow – client C",
-          },
-        ]}
-        githubUrl="https://github.com/yourusername"
-      />
-    ),
+    id: 5,
+    category: "EdTech Platform",
+    title: "GetFirstKnowledge Hub",
+    subtitle: "Portfolio + Management Dashboard",
+    duration: "2025",
+    badge: "Completed",
+    badgeColor: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+    accent: "from-blue-500 to-indigo-500",
+    description:
+      "Developed a comprehensive platform combining a portfolio website with a student, staff, and classroom management dashboard for streamlined academic operations.",
+    techStack: [
+      "Next.js",
+      "React",
+      "Supabase",
+      "Tailwind CSS",
+      "Dashboard Systems",
+      "Vercel",
+    ],
+    highlights: [
+      "Built a modern portfolio website for institutional presence",
+      "Implemented student and staff management system",
+      "Designed classroom management with structured data handling",
+      "Role-based access for admins, staff, and students",
+      "End-to-end development from UI design to deployment",
+    ],
+    screenshots: [
+      { src: "/projects/getfirstacademy/landing.png", caption: "Landing Page" },
+    ],
+    coverSrc: "/projects/getfirstacademy/landing.png",
+    githubUrl: "https://github.com/naveen2624",
   },
 ];
+
+export function Projects() {
+  const [activeProject, setActiveProject] = useState<number | null>(null);
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-100px" });
+
+  return (
+    <section
+      id="Projects"
+      className="py-24 bg-gray-50 dark:bg-neutral-950 relative overflow-hidden"
+    >
+      {/* Background decoration */}
+      <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" ref={ref}>
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-16"
+        >
+          <span className="text-blue-500 dark:text-blue-400 font-semibold text-sm tracking-widest uppercase mb-3 block">
+            Portfolio
+          </span>
+          <h2 className="text-4xl md:text-5xl font-black text-black dark:text-white mb-4">
+            <Cover>Featured Projects</Cover>
+          </h2>
+          <p className="text-gray-500 dark:text-neutral-500 text-lg max-w-2xl mx-auto">
+            From research publications to industrial deployments — real
+            problems, real solutions.
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projects.map((project, idx) => (
+            <motion.div
+              key={project.id}
+              initial={{ opacity: 0, y: 40 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.5, delay: idx * 0.1 }}
+            >
+              <ProjectCard
+                project={project}
+                onClick={() => setActiveProject(project.id)}
+              />
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      {/* Modal */}
+      {activeProject !== null && (
+        <ProjectModal
+          project={projects.find((p) => p.id === activeProject)!}
+          onClose={() => setActiveProject(null)}
+        />
+      )}
+    </section>
+  );
+}
+
+function ProjectCard({
+  project,
+  onClick,
+}: {
+  project: (typeof projects)[0];
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="group w-full text-left rounded-3xl overflow-hidden border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/10 hover:-translate-y-1"
+    >
+      {/* Cover Image */}
+      <div className="relative h-44 overflow-hidden">
+        <Image
+          src={project.coverSrc}
+          alt={project.title}
+          height={420}
+          width={420}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+        <div
+          className={`absolute inset-0 bg-gradient-to-br ${project.accent} opacity-30`}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+        <span
+          className={`absolute top-3 right-3 text-xs font-semibold px-3 py-1 rounded-full border backdrop-blur-sm ${project.badgeColor}`}
+        >
+          {project.badge}
+        </span>
+      </div>
+
+      {/* Content */}
+      <div className="p-5">
+        <span className="text-xs text-blue-500 dark:text-blue-400 font-semibold uppercase tracking-wider">
+          {project.category}
+        </span>
+        <h3 className="text-lg font-bold text-black dark:text-white mt-1 mb-1">
+          {project.title}
+        </h3>
+        <p className="text-sm text-gray-500 dark:text-neutral-500 mb-3">
+          {project.subtitle} · {project.duration}
+        </p>
+        <p className="text-sm text-gray-600 dark:text-neutral-400 line-clamp-2 mb-4">
+          {project.description}
+        </p>
+
+        {/* Tech tags */}
+        <div className="flex flex-wrap gap-1.5">
+          {project.techStack.slice(0, 4).map((t) => (
+            <span
+              key={t}
+              className="text-xs px-2 py-1 rounded-lg bg-gray-100 dark:bg-neutral-800 text-gray-600 dark:text-neutral-400 font-medium"
+            >
+              {t}
+            </span>
+          ))}
+          {project.techStack.length > 4 && (
+            <span className="text-xs px-2 py-1 rounded-lg bg-gray-100 dark:bg-neutral-800 text-gray-400 dark:text-neutral-500 font-medium">
+              +{project.techStack.length - 4}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-4 flex items-center text-blue-500 dark:text-blue-400 text-sm font-semibold group-hover:gap-2 gap-1 transition-all duration-200">
+          View Details{" "}
+          <span className="group-hover:translate-x-1 transition-transform duration-200">
+            →
+          </span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function ProjectModal({
+  project,
+  onClose,
+}: {
+  project: (typeof projects)[0];
+  onClose: () => void;
+}) {
+  const [activeShot, setActiveShot] = useState(0);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="bg-white dark:bg-neutral-900 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-gray-200 dark:border-neutral-800 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="relative h-56 overflow-hidden rounded-t-3xl">
+          <Image
+            src={project.coverSrc}
+            alt={project.title}
+            height={420}
+            width={420}
+            className="w-full h-full object-cover"
+          />
+          <div
+            className={`absolute inset-0 bg-gradient-to-br ${project.accent} opacity-40`}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 w-8 h-8 bg-black/50 hover:bg-black/80 text-white rounded-full flex items-center justify-center transition-colors"
+          >
+            ✕
+          </button>
+          <div className="absolute bottom-4 left-6">
+            <span className="text-xs text-blue-300 font-semibold uppercase tracking-wider">
+              {project.category}
+            </span>
+            <h3 className="text-2xl font-black text-white">{project.title}</h3>
+            <p className="text-sm text-white/70">
+              {project.subtitle} · {project.duration}
+            </p>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="p-6 space-y-6">
+          <p className="text-gray-600 dark:text-neutral-300 leading-relaxed">
+            {project.description}
+          </p>
+
+          {/* Screenshots */}
+          {project.screenshots.length > 0 && (
+            <div>
+              <h4 className="text-xs font-bold text-gray-400 dark:text-neutral-500 uppercase tracking-widest mb-3">
+                Screenshots
+              </h4>
+              <div className="rounded-2xl overflow-hidden border border-gray-200 dark:border-neutral-700 mb-2 aspect-video bg-neutral-100 dark:bg-neutral-800">
+                <Image
+                  src={project.screenshots[activeShot].src}
+                  alt={project.screenshots[activeShot].caption}
+                  height={420}
+                  width={420}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              {project.screenshots.length > 1 && (
+                <div className="flex gap-2">
+                  {project.screenshots.map((s, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setActiveShot(i)}
+                      className={`flex-1 h-14 rounded-xl overflow-hidden border-2 transition-all ${i === activeShot ? "border-blue-500" : "border-transparent opacity-60"}`}
+                    >
+                      <Image
+                        src={s.src}
+                        alt={s.caption}
+                        height={420}
+                        width={420}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Highlights */}
+          <div>
+            <h4 className="text-xs font-bold text-gray-400 dark:text-neutral-500 uppercase tracking-widest mb-3">
+              Key Highlights
+            </h4>
+            <div className="grid sm:grid-cols-2 gap-2">
+              {project.highlights.map((h, i) => (
+                <div
+                  key={i}
+                  className="flex items-start gap-2 text-sm text-gray-600 dark:text-neutral-300"
+                >
+                  <span className="text-green-500 font-bold mt-0.5">✓</span> {h}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Tech Stack */}
+          <div>
+            <h4 className="text-xs font-bold text-gray-400 dark:text-neutral-500 uppercase tracking-widest mb-3">
+              Tech Stack
+            </h4>
+            <div className="flex flex-wrap gap-2">
+              {project.techStack.map((t) => (
+                <span
+                  key={t}
+                  className="text-sm px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-neutral-300 font-medium border border-gray-200 dark:border-neutral-700"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Links */}
+          {(project.liveUrl || project.githubUrl) && (
+            <div className="flex gap-3">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors"
+                >
+                  🌐 Live Demo
+                </a>
+              )}
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-neutral-800 hover:bg-neutral-700 text-white text-sm font-semibold rounded-xl transition-colors"
+                >
+                  🐙 GitHub
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
